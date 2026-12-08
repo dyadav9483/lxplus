@@ -1,0 +1,21 @@
+executable            = run_toymodel.sh
+Arguments             = $(Process)
+transfer_input_files  = proSTEGv2_tree.C
+
+output                = logs/job_$(Cluster)_$(Process).out
+error                 = logs/job_$(Cluster)_$(Process).err
+
+# RUTHLESS FIX: Single log file for the 1000-job cluster
+log                   = logs/toy_study_1000jobs.log
+
+# RUTHLESS FIX: Realistic resources = faster start time
+request_cpus          = 1
+request_memory        = 2000M
+request_disk          = 1000M
+
++JobFlavour           = "workday"
+
+# Ensure we run on the right OS for your compilation
+Requirements          = (OpSysAndVer =?= "AlmaLinux9" || OpSysAndVer =?= "CentOS9")
+
+Queue 1000

@@ -1,0 +1,767 @@
+#include <cstdlib>
+#include <iostream>
+#include <fstream>
+#include <map>
+#include <string>
+#include <chrono>
+#include <ctime>
+#include <cstdlib>
+
+#include "TChain.h"
+#include "TFile.h"
+#include "TTree.h"
+#include "TString.h"
+#include "TObjString.h"
+#include "TSystem.h"
+#include "TROOT.h"
+#include "TFileCollection.h"
+#include "TH1.h"
+#include "TH2.h"
+#include "TH3.h"
+#include "TMath.h"
+#include "TComplex.h"
+
+#include "TMVA/Tools.h"
+#include "TMVA/Reader.h"
+
+//#include "initAnalysisBinning_pt_tmp.h"
+
+using namespace std::chrono;
+using namespace std;
+using namespace TMVA;
+
+//Part from header file                                                                                                                                                                                   
+const int N_CENTBIN = 1;
+Int_t min_centbin[N_CENTBIN]={60};
+Int_t max_centbin[N_CENTBIN]={100};
+Double_t centbinning[N_CENTBIN+1]={60, 100};
+TString label_centbin[N_CENTBIN]={"cent60to100"};
+TString centbin[N_CENTBIN]={"60 <= cent < 100 %"};
+
+
+/*const int N_CENTBIN = 1;
+Int_t min_centbin[N_CENTBIN]={10};
+Int_t max_centbin[N_CENTBIN]={50};
+Double_t centbinning[N_CENTBIN+1]={10, 50};
+TString label_centbin[N_CENTBIN]={"cent10to50"};
+TString centbin[N_CENTBIN]={"10 <= cent < 50 %"};
+*/
+const int N_DCABIN = 1;
+Float_t min_Dcabin[N_DCABIN]={0.0};
+Float_t max_Dcabin[N_DCABIN]={100.0};
+TString label_Dcabin[N_DCABIN]={"0to100"};
+TString Dcabin[N_DCABIN]={"0 < dcaSig < 100"};
+Double_t dcabinning[N_DCABIN+1]={0.0, 100.0};
+
+const int ptbin = 1; //For TMVA reader two pt bin
+/*
+const int N_PTBIN = 7;
+Float_t min_pTbin[N_PTBIN]={6.0,8.0,10.0,12.5,15.0, 20.0,30.0};
+Float_t max_pTbin[N_PTBIN]={8.0,10.0,12.5,15.0,20.0,30.0,40};
+TString label_pTbin[N_PTBIN]={"pT6to8","pT8to10","pT10to12p5","pT12p5to15","pT15to20", "pT20to30","pT30to40"};
+TString pTbin[N_PTBIN]={"6.0 < pT < 8.0 GeV","8.0 < pT < 10.0","10.0 < pT < 12.5 GeV","12.5 < pT < 15.0 GeV","15.0 < pT < 20.0 GeV", "20.0 < pT < 30.0 GeV", "30.0 < pT < 40.0 GeV"};
+Double_t ptbinning[N_PTBIN+1]={6.0,8.0,10.0,12.5,15.0, 20.0,30.0,40.0};
+*/
+const int N_PTBIN = 1;
+Float_t min_pTbin[N_PTBIN]={6.0};                                                                                                                                                   
+Float_t max_pTbin[N_PTBIN]={8.0};                                                                                                                                                     
+TString label_pTbin[N_PTBIN]={"pT6to8"};                                                                                                        
+TString pTbin[N_PTBIN]={"6.0 < pT < 8.0 GeV"};                             
+Double_t ptbinning[N_PTBIN+1]={6.0,8.0};  
+
+
+
+/*                                                                                                        
+                                                                                                   
+#define N_DCABIN 18                                                                                                                                                                                               
+Float_t min_Dcabin[N_DCABIN]={0.00,0.001,0.0023,0.0039,0.0059,0.0085,0.0118,0.0160,0.0214,0.0281,0.0367,0.0476,0.0615,0.0791,0.1015,0.1350,0.1700,0.230};                                                        
+Float_t max_Dcabin[N_DCABIN]={0.001,0.0023,0.0039,0.0059,0.0085,0.0118,0.0160,0.0214,0.0281,0.0367,0.0476,0.0615,0.0791,0.1015,0.1350,0.1700,0.230,0.300};                                                       
+TString label_Dcabin[N_DCABIN]={"0.00to0.001","0.001to0.0023","0.0023to0.0039","0.0039to0.0059","0.0059to0.0085","0.0085to0.0118","0.0118to0.0160","0.0160to0.0214","0.0214to0.0281","0.0281to0.0367","0.0367to0.0476
+","0.0476to0.0615","0.0615to0.0791","0.0791to0.1015","0.1015to0.1350","0.1350to0.1700","0.1700to0.230","0.230to0.300"};                                                                                         
+TString Dcabin[N_DCABIN]={ "0.00 < dca < 0.001","0.001 < dca < 0.0023","0.0023 < dca < 0.0039","0.0039 < dca < 0.0059","0.0059 < dca < 0.0085","0.0085 < dca < 0.0118","0.0118 < dca < 0.0160","0.0160 < dca < 0.0214
+","0.0214 < dca < 0.0281","0.0281 < dca < 0.0367","0.0367 < dca < 0.0476","0.0476 < dca < 0.0615","0.0615 < dca < 0.0791","0.0791 < dca < 0.1015","0.1015 < dca < 0.1350","0.1350 < dca < 0.1700","0.1700 < dca <0.230","0.230 < dca < 0.300"};                                                                                                                                                                                   
+Double_t dcabinning[N_DCABIN+1]={0.00,0.001,0.0023,0.0039,0.0059,0.0085,0.0118,0.0160,0.0214,0.0281,0.0367,0.0476,0.0615,0.0791,0.1015,0.1350,0.1700,0.230,0.300};                                                 
+*/
+
+
+
+
+const int N_VNBIN = 65;
+
+Double_t min_vNbin[N_VNBIN]={-6.5, -6.3, -6.1, -5.9, -5.7, -5.5, -5.3, -5.1, -4.9, -4.7, -4.5, -4.3, -4.1, -3.9,-3.7,-3.5, -3.3, -3.1, -2.9, -2.7, -2.5, -2.3, -2.1, -1.9, -1.7, -1.5, -1.3, -1.1, -0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, 3.7, 3.9, 4.1, 4.3, 4.5, 4.7, 4.9, 5.1, 5.3, 5.5, 5.7, 5.9, 6.1, 6.3};
+Double_t max_vNbin[N_VNBIN]={ -6.3, -6.1, -5.9, -5.7, -5.5, -5.3, -5.1, -4.9, -4.7, -4.5, -4.3, -4.1, -3.9,-3.7,-3.5,-3.3, -3.1, -2.9, -2.7, -2.5, -2.3, -2.1, -1.9, -1.7, -1.5, -1.3, -1.1, -0.9, -0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, 3.7, 3.9, 4.1, 4.3, 4.5, 4.7, 4.9, 5.1, 5.3, 5.5, 5.7, 5.9, 6.1, 6.3, 6.5};
+Double_t vnbinning[N_VNBIN+1]={-6.5, -6.3, -6.1, -5.9, -5.7, -5.5, -5.3, -5.1, -4.9, -4.7, -4.5, -4.3, -4.1, -3.9,-3.7,-3.5, -3.3, -3.1,-2.9, -2.7, -2.5, -2.3, -2.1, -1.9, -1.7, -1.5, -1.3, -1.1, -0.9,-0.7, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, 3.7, 3.9, 4.1, 4.3, 4.5, 4.7, 4.9, 5.1, 5.3, 5.5, 5.7, 5.9, 6.1, 6.3, 6.5};
+
+
+/*const int N_VNBIN = 33;
+Double_t min_vNbin[N_VNBIN]={-6.6, -6.2, -5.8, -5.4, -5.0, -4.6, -4.2, -3.8, -3.4, -3.0, -2.6, -2.2, -1.8, -1.4, -1.0, -0.6, -0.2, 0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4, 5.8, 6.2};
+Double_t max_vNbin[N_VNBIN]={-6.2, -5.8, -5.4, -5.0, -4.6, -4.2, -3.8, -3.4, -3.0, -2.6, -2.2, -1.8, -1.4, -1.0, -0.6, -0.2, 0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4, 5.8, 6.2, 6.6};
+Double_t vnbinning[N_VNBIN+1] = {-6.6, -6.2, -5.8, -5.4, -5.0, -4.6, -4.2, -3.8, -3.4, -3.0, -2.6, -2.2, -1.8, -1.4, -1.0, -0.6, -0.2, 0.2, 0.6, 1.0, 1.4, 1.8, 2.2, 2.6, 3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4, 5.8, 6.2, 6.6};
+*/
+
+//#define N_MASSBIN 52                                                                                                                             
+const int N_MASSBIN = 52;
+Double_t massbinning[N_MASSBIN+1];
+
+
+///Function to get optimized BDT cuts
+/*Double_t GetBDTCut(Double_t pt, Int_t CentBin) {
+  Double_t bdtcut = -1.;
+  Double_t bdtcut_[N_PTBIN] = {0.12, 0.16, 0.12, 0.15, 0.30};
+  Double_t ptBDTbin[N_PTBIN+1] = {4.0, 6.0, 8.0, 10.0, 15.0, 20.0};
+
+  if (CentBin > 0 || CentBin < 80) {
+    for (int i=0; i < N_PTBIN; i++)  if (ptBDTbin[i]<pt && ptBDTbin[i+1]>pt) bdtcut = bdtcut_[i];
+  }
+  return bdtcut;
+  }*/
+
+/*
+Double_t GetBDTCut(Double_t pt, Int_t CentBin) {
+  Double_t bdtcut = -1.;
+
+    
+  //New BDT cuts(Nominal)
+  Double_t bdtcut_30_50[2] = {0.05,0.211};
+  
+  // Double_t ptBDTbin[N_PTBIN+1] = {6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 30.0, 40.0};
+  //Double_t ptBDTbin[3] = {6.0, 8.0, 10};
+  Double_t ptBDTbin[3] = {6.0,8.0,10.0};
+  
+  if (CentBin >= 60 && CentBin < 100) {
+    for (int i=0; i<N_PTBIN; i++)  if (ptBDTbin[i]<pt && ptBDTbin[i+1]>pt) bdtcut = bdtcut_30_50[i];
+  }
+
+  return bdtcut;
+}
+*/
+
+void hist_vn_mass(TString input_file, int itxtoutFile, TString out_file ){
+  
+  TH1::StatOverflows(kTRUE);
+  TH2::StatOverflows(kTRUE);
+  TH1::SetDefaultSumw2(); //Added newly
+  TH2::SetDefaultSumw2(); //Added newly
+
+    
+  const char* date = "Oct24";
+  std::string outfilename = Form("%s/Hist_QQnVsMass_MB0to19_%s_%d" , out_file.Data(), date, itxtoutFile);
+  TFile* fout = new TFile(Form("%s.root", outfilename.c_str()), "recreate");
+
+  //TFile * f_eff=new TFile("EFF_withBDT_May13.root");
+  //TH2D * hist_eff= (TH2D*)f_eff->Get("hist_Eff");
+  //TFile * f_eff=new TFile("EFF_withBDT_Apr12.root");
+  /*
+  TFile * f_eff_pt010=new TFile("EFF_withBDT_pt010_pthat0file_Apr19.root");
+  TFile * f_eff_pt1020=new TFile("EFF_withBDT_pt1020_pthat5file_Apr19.root");
+  TFile * f_eff_pt2040=new TFile("EFF_withBDT_pt2040_pthat10file_Apr19.root");
+  TH2D * hist_eff_pt010 = (TH2D*)f_eff_pt010->Get("hist_Eff");
+  TH2D * hist_eff_pt1020 = (TH2D*)f_eff_pt1020->Get("hist_Eff");
+  TH2D * hist_eff_pt2040 = (TH2D*)f_eff_pt2040->Get("hist_Eff");
+  */
+  
+  //std::string outfilename = Form("%s/Hist_cent080_QQnVsMass_MB2to19_%s_%d" , out_file.Data(), date, itxtoutFile);
+  //TFile* fout = new TFile("test.root", "recreate");
+
+  TH1D *hist_Q2Q2_HFmHFp_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q2Q2_HFmHFp_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q2Q2_HFmHFp = new TH1D("aux_hist_Q2Q2_HFmHFp","",6000,-30000,30000);
+  
+  TH1D *hist_Q2Q2_HFmTrk_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q2Q2_HFmTrk_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q2Q2_HFmTrk = new TH1D("aux_hist_Q2Q2_HFmTrk","",6000,-30000,30000);
+  
+  TH1D *hist_Q2Q2_HFpTrk_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q2Q2_HFpTrk_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q2Q2_HFpTrk = new TH1D("aux_hist_Q2Q2_HFpTrk","",6000,-30000,30000);
+  
+  TH1D *hist_Q3Q3_HFmHFp_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q3Q3_HFmHFp_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q3Q3_HFmHFp = new TH1D("aux_hist_Q3Q3_HFmHFp","",3000,-15000,15000);
+  
+  TH1D *hist_Q3Q3_HFmTrk_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q3Q3_HFmTrk_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q3Q3_HFmTrk = new TH1D("aux_hist_Q3Q3_HFmTrk","",3000,-15000,15000);
+  
+  TH1D *hist_Q3Q3_HFpTrk_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q3Q3_HFpTrk_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q3Q3_HFpTrk = new TH1D("aux_hist_Q3Q3_HFpTrk","",3000,-15000,15000);
+  
+  TH1D *hist_Q1Q1_HFmHFp_Re_centbin[N_CENTBIN];//centrality
+  TH1D *hist_Q1Q1_HFmHFp_Im_centbin[N_CENTBIN];//centrality
+  TH1D *aux_hist_Q1Q1_HFmHFp = new TH1D("aux_hist_Q1Q1_HFmHFp","",6000,-30000,30000);
+  
+  /*TH1D *hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Re_centbin[N_CENTBIN];//centrality
+    TH1D *hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Im_centbin[N_CENTBIN];//centrality
+    TH1D *aux_hist_Q1Q1Q2Q2_HFmHFpHFmHFp = new TH1D("aux_hist_Q1Q1Q2Q2_HFmHFpHFmHFp","",20000,-1000000,1000000);
+    
+    TH1D *hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Re_centbin[N_CENTBIN];//centrality
+    TH1D *hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Im_centbin[N_CENTBIN];//centrality
+    TH1D *aux_hist_Q2Q2Q2Q2_HFmHFmHFpHFp = new TH1D("aux_hist_Q2Q2Q2Q2_HFmHFmHFpHFp","",20000,-1000000,1000000);*/
+  
+  for(Int_t i=0; i<N_CENTBIN; i++){
+    hist_Q2Q2_HFmHFp_Re_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFmHFp->Clone("Q2Q2_HFmHFp_Re_"+label_centbin[i]);
+    hist_Q2Q2_HFmHFp_Im_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFmHFp->Clone("Q2Q2_HFmHFp_Im_"+label_centbin[i]);
+    hist_Q2Q2_HFmTrk_Re_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFmTrk->Clone("Q2Q2_HFmTrk_Re_"+label_centbin[i]);
+    hist_Q2Q2_HFmTrk_Im_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFmTrk->Clone("Q2Q2_HFmTrk_Im_"+label_centbin[i]);
+    hist_Q2Q2_HFpTrk_Re_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFpTrk->Clone("Q2Q2_HFpTrk_Re_"+label_centbin[i]);
+    hist_Q2Q2_HFpTrk_Im_centbin[i] = (TH1D *)aux_hist_Q2Q2_HFpTrk->Clone("Q2Q2_HFpTrk_Im_"+label_centbin[i]);
+    
+    hist_Q3Q3_HFmHFp_Re_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFmHFp->Clone("Q3Q3_HFmHFp_Re_"+label_centbin[i]);
+    hist_Q3Q3_HFmHFp_Im_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFmHFp->Clone("Q3Q3_HFmHFp_Im_"+label_centbin[i]);
+    hist_Q3Q3_HFmTrk_Re_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFmTrk->Clone("Q3Q3_HFmTrk_Re_"+label_centbin[i]);
+    hist_Q3Q3_HFmTrk_Im_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFmTrk->Clone("Q3Q3_HFmTrk_Im_"+label_centbin[i]);
+    hist_Q3Q3_HFpTrk_Re_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFpTrk->Clone("Q3Q3_HFpTrk_Re_"+label_centbin[i]);
+    hist_Q3Q3_HFpTrk_Im_centbin[i] = (TH1D *)aux_hist_Q3Q3_HFpTrk->Clone("Q3Q3_HFpTrk_Im_"+label_centbin[i]);
+    
+    hist_Q1Q1_HFmHFp_Re_centbin[i] = (TH1D *)aux_hist_Q1Q1_HFmHFp->Clone("Q1Q1_HFmHFp_Re_"+label_centbin[i]);
+    hist_Q1Q1_HFmHFp_Im_centbin[i] = (TH1D *)aux_hist_Q1Q1_HFmHFp->Clone("Q1Q1_HFmHFp_Im_"+label_centbin[i]);
+    
+    /*hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Re_centbin[i] = (TH1D *)aux_hist_Q1Q1Q2Q2_HFmHFpHFmHFp->Clone("Q1Q1Q2Q2_HFmHFpHFmHFp_Re_"+label_centbin[i]);
+      hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Im_centbin[i] = (TH1D *)aux_hist_Q1Q1Q2Q2_HFmHFpHFmHFp->Clone("Q1Q1Q2Q2_HFmHFpHFmHFp_Im_"+label_centbin[i]);  
+      hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Re_centbin[i] = (TH1D *)aux_hist_Q2Q2Q2Q2_HFmHFmHFpHFp->Clone("Q2Q2Q2Q2_HFmHFmHFpHFp_Re_"+label_centbin[i]);
+      hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Im_centbin[i] = (TH1D *)aux_hist_Q2Q2Q2Q2_HFmHFmHFpHFp->Clone("Q2Q2Q2Q2_HFmHFmHFpHFp_Im_"+label_centbin[i]);*/
+    
+  }
+  
+  
+  Double_t vn_den = -99999999.9;
+  Double_t v2_den[N_CENTBIN];
+  Double_t v3_den[N_CENTBIN];
+  TH1D *hQ2Q2_HFmHFp[N_CENTBIN];
+  TH1D *hQ2Q2_HFmTrk[N_CENTBIN];
+  TH1D *hQ2Q2_HFpTrk[N_CENTBIN];
+  TH1D *hQ3Q3_HFmHFp[N_CENTBIN];
+  TH1D *hQ3Q3_HFmTrk[N_CENTBIN];
+  TH1D *hQ3Q3_HFpTrk[N_CENTBIN];
+  
+  TH2D *h_Ds_mass = new TH2D("Ds_mass",";m_{inv};QQ_{A}^{*}",50,2.1,2.5,N_VNBIN,vnbinning);
+  TH2D *h_Ds_mass_v2_NoEff[N_CENTBIN][N_PTBIN][N_DCABIN];//pT,y,CentBin                                                                                               
+  TH2D *h_Ds_mass_v3_NoEff[N_CENTBIN][N_PTBIN][N_DCABIN];//pT,y,CentBin
+  TH2D *h_Ds_mass_v2_Eff[N_CENTBIN][N_PTBIN][N_DCABIN];//pT,y,CentBin                                                                                               
+  TH2D *h_Ds_mass_v3_Eff[N_CENTBIN][N_PTBIN][N_DCABIN];//pT,y,CentBin                                                                                                                   
+  TH1D *h_Lc_mass[N_CENTBIN][N_PTBIN][N_DCABIN];
+  
+   for(Int_t i_centbin=0; i_centbin<N_CENTBIN; i_centbin++){
+     for(Int_t i_pTbin=0; i_pTbin<N_PTBIN; i_pTbin++){
+       for(Int_t i_Dcabin=0; i_Dcabin<N_DCABIN; i_Dcabin++){
+	 h_Ds_mass_v2_NoEff[i_centbin][i_pTbin][i_Dcabin] = (TH2D*)h_Ds_mass->Clone("hist_Ds_mass_v2_NoEff_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin]);
+	 h_Ds_mass_v3_NoEff[i_centbin][i_pTbin][i_Dcabin] = (TH2D*)h_Ds_mass->Clone("hist_Ds_mass_v3_NoEff_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin]);
+	 h_Ds_mass_v2_Eff[i_centbin][i_pTbin][i_Dcabin] = (TH2D*)h_Ds_mass->Clone("hist_Ds_mass_v2_Eff_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin]);
+	 h_Ds_mass_v3_Eff[i_centbin][i_pTbin][i_Dcabin] = (TH2D*)h_Ds_mass->Clone("hist_Ds_mass_v3_Eff_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin]);
+	 h_Lc_mass[i_centbin][i_pTbin][i_Dcabin] = new  TH1D("Lc_mass_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin], "Lc_mass_"+label_centbin[i_centbin]+"_"+label_pTbin[i_pTbin]+"_"+label_Dcabin[i_Dcabin], 50,2.1,2.5);
+       }
+     }
+   }
+  
+   auto start = high_resolution_clock::now();
+      
+     
+   TString Str;
+   ifstream fpr(Form("%s",input_file.Data()), ios::in);
+   //ifstream fpr("T2_MB2to19_copy.txt", ios::in);
+
+   if(!fpr.is_open()){
+     cout << "List of input files not founded!" << endl;
+     return;
+   }
+
+
+   std::vector<TString> file_name_vector;
+   string file_chain;
+   while(getline(fpr, file_chain))
+     {
+       file_name_vector.push_back(file_chain);
+     }
+   //fpr.close();                                                                                                                                                                                                  
+   TChain *tree = new TChain("Dfinder/ntLambdaCtopkpi");
+
+   for (std::vector<TString>::iterator listIterator = file_name_vector.begin(); listIterator != file_name_vector.end(); listIterator++)
+     {
+       TFile *file = TFile::Open(*listIterator);
+       if(!file || file->IsZombie() || file->TestBit(TFile::kRecovered))
+	 {
+	   cout << "File: " << *listIterator << " failed to open" << endl;
+	   continue;
+	 }
+       cout << "Adding file:--- " << *listIterator << "--- to the chains" << endl;
+       tree->Add(*listIterator);
+     } 
+
+   Int_t MAXDsCandSize=50000;
+   
+   Int_t Dsize;
+   Int_t centrality;
+   Float_t ephfpAngle[3];
+   Float_t ephfmAngle[3];
+   Float_t ephfpQ[3];
+   Float_t ephfmQ[3];
+   Float_t eptkAngle[2];
+   Float_t eptkQ[2];
+   Float_t Dpt[MAXDsCandSize];
+   Float_t Dphi[MAXDsCandSize];
+   //Float_t mva[MAXDsCandSize];
+   //Double_t mvaNp[MAXDsCandSize];
+   Float_t Dy[MAXDsCandSize];
+   Float_t flavor[MAXDsCandSize];
+   Float_t Dmass[MAXDsCandSize];
+   Float_t Ddca[MAXDsCandSize];
+   
+   Float_t Dalpha[MAXDsCandSize];
+   Float_t DsvpvDistance[MAXDsCandSize];
+   Float_t DsvpvDisErr[MAXDsCandSize];
+   Float_t Dchi2cl[MAXDsCandSize];
+   Float_t Dtrk1Pt[MAXDsCandSize];
+   Float_t Dtrk2Pt[MAXDsCandSize];
+   Float_t Dtrk3Pt[MAXDsCandSize];
+   Float_t Dtrk1Eta[MAXDsCandSize];
+   Float_t Dtrk2Eta[MAXDsCandSize];
+   Float_t Dtrk3Eta[MAXDsCandSize];
+   Float_t Dtrk1MassHypo[MAXDsCandSize];
+   Float_t Dtrk2MassHypo[MAXDsCandSize];
+   Float_t Dtrk3MassHypo[MAXDsCandSize];
+   Float_t Dtk1mass_Dfindersave[MAXDsCandSize];
+   Float_t Dtk2mass_Dfindersave[MAXDsCandSize];
+   Float_t Dtk3mass_Dfindersave[MAXDsCandSize];
+   
+   tree->SetBranchAddress("Dsize", &Dsize);
+   tree->SetBranchAddress("centrality", &centrality);
+   tree->SetBranchAddress("ephfpAngle", &ephfpAngle);
+   tree->SetBranchAddress("ephfmAngle", &ephfmAngle);
+   tree->SetBranchAddress("ephfpQ", &ephfpQ);
+   tree->SetBranchAddress("ephfmQ", &ephfmQ);
+   tree->SetBranchAddress("eptkAngle", &eptkAngle);
+   tree->SetBranchAddress("eptkQ", &eptkQ);
+   tree->SetBranchAddress("Dpt", &Dpt);
+   tree->SetBranchAddress("Dphi", &Dphi);
+   tree->SetBranchAddress("Dmass", &Dmass);
+   tree->SetBranchAddress("Dy", &Dy);
+   //tree->SetBranchAddress("Ddca", &Ddca);
+   tree->SetBranchAddress("Dalpha", &Dalpha);
+   tree->SetBranchAddress("DsvpvDistance", &DsvpvDistance);
+   tree->SetBranchAddress("DsvpvDisErr", &DsvpvDisErr);
+   tree->SetBranchAddress("Dchi2cl", &Dchi2cl);
+   tree->SetBranchAddress("Dtrk1Pt", &Dtrk1Pt);
+   tree->SetBranchAddress("Dtrk2Pt", &Dtrk2Pt);
+   tree->SetBranchAddress("Dtrk3Pt", &Dtrk3Pt);
+
+   tree->SetBranchAddress("Dtrk1Eta", &Dtrk1Eta);
+   tree->SetBranchAddress("Dtrk2Eta", &Dtrk2Eta);
+   tree->SetBranchAddress("Dtrk3Eta", &Dtrk3Eta);
+
+   tree->SetBranchAddress("Dtrk1MassHypo", &Dtrk1MassHypo);
+   tree->SetBranchAddress("Dtrk2MassHypo", &Dtrk2MassHypo);
+   tree->SetBranchAddress("Dtrk3MassHypo", &Dtrk3MassHypo);
+
+   tree->SetBranchAddress("Dtk1mass_Dfindersave", &Dtk1mass_Dfindersave);
+   tree->SetBranchAddress("Dtk2mass_Dfindersave", &Dtk1mass_Dfindersave);
+   tree->SetBranchAddress("Dtk3mass_Dfindersave", &Dtk1mass_Dfindersave);
+   
+   
+   tree->SetBranchStatus("*", 0);
+   for (const auto& p : {"Dsize", "centrality", "ephfpAngle", "ephfmAngle", "ephfpQ", "ephfmQ", "eptkAngle", "eptkQ", "Dpt", "Dphi", "Dmass", "Dy", "Dalpha", "DsvpvDistance", "DsvpvDisErr", "Dchi2cl", "Dtrk1Pt", "Dtrk2Pt" , "Dtrk3Pt" ,"Dtrk1Eta", "Dtrk2Eta", "Dtrk3Eta", "Dtrk1MassHypo", "Dtrk2MassHypo", "Dtrk3MassHypo", "Dtk1mass_Dfindersave", "Dtk2mass_Dfindersave", "Dtk3mass_Dfindersave"})
+     tree->SetBranchStatus(p, 1);
+   
+    
+   Double_t dmass;
+   //Long64_t n_entries = tree->GetEntriesFast();
+   Int_t n_entries = tree->GetEntries();
+
+   std::cout<<"nevents of first loop = "<<n_entries<<std::endl;
+
+   for(Int_t ii=0; ii<n_entries; ii++){//loop in events
+     
+     tree->GetEntry(ii);
+     //treeMva->GetEntry(ii);
+     if(ii % 100000 == 0)
+       printf("current entry of first loop = %lld out of %lld : %.3f %%\n", ii, n_entries, (Double_t)ii / n_entries * 100);
+     
+     if (centrality < min_centbin[0] || centrality >= max_centbin[N_CENTBIN-1]) continue;
+     
+     ///For vn denominator - EP resolution
+     TComplex aux_Q2_HFm(ephfmQ[1]*TMath::Cos(2.0*ephfmAngle[1]),ephfmQ[1]*TMath::Sin(2.0*ephfmAngle[1]),0);
+     TComplex aux_Q2_HFp(ephfpQ[1]*TMath::Cos(2.0*ephfpAngle[1]),ephfpQ[1]*TMath::Sin(2.0*ephfpAngle[1]),0); 
+     TComplex aux_Q2_Trk(eptkQ[0]*TMath::Cos(2.0*eptkAngle[0]),eptkQ[0]*TMath::Sin(2.0*eptkAngle[0]),0);
+     
+     TComplex aux_Q3_HFm(ephfmQ[2]*TMath::Cos(3.0*ephfmAngle[2]),ephfmQ[2]*TMath::Sin(3.0*ephfmAngle[2]),0);
+     TComplex aux_Q3_HFp(ephfpQ[2]*TMath::Cos(3.0*ephfpAngle[2]),ephfpQ[2]*TMath::Sin(3.0*ephfpAngle[2]),0);
+     TComplex aux_Q3_Trk(eptkQ[1]*TMath::Cos(3.0*eptkAngle[1]),eptkQ[1]*TMath::Sin(3.0*eptkAngle[1]),0); 
+     
+     TComplex aux_Q1_HFm(ephfmQ[0]*TMath::Cos(1.0*ephfmAngle[0]),ephfmQ[0]*TMath::Sin(1.0*ephfmAngle[0]),0);
+     TComplex aux_Q1_HFp(ephfpQ[0]*TMath::Cos(1.0*ephfpAngle[0]),ephfpQ[0]*TMath::Sin(1.0*ephfpAngle[0]),0);
+     
+     for(Int_t i=0; i<N_CENTBIN; i++){
+
+       if(centrality>min_centbin[i] && centrality<max_centbin[i]){	 
+	 Double_t aux_Q2Q2_HFmHFp_Re = (aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)).Re();
+	 Double_t aux_Q2Q2_HFmHFp_Im = (aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)).Im();
+	 Double_t aux_Q2Q2_HFmTrk_Re = (aux_Q2_HFm*TComplex::Conjugate(aux_Q2_Trk)).Re();
+	 Double_t aux_Q2Q2_HFmTrk_Im = (aux_Q2_HFm*TComplex::Conjugate(aux_Q2_Trk)).Im();
+	 Double_t aux_Q2Q2_HFpTrk_Re = (aux_Q2_HFp*TComplex::Conjugate(aux_Q2_Trk)).Re();
+	 Double_t aux_Q2Q2_HFpTrk_Im = (aux_Q2_HFp*TComplex::Conjugate(aux_Q2_Trk)).Im();
+	 hist_Q2Q2_HFmHFp_Re_centbin[i]->Fill(aux_Q2Q2_HFmHFp_Re);
+	 //hist_Q2Q2_HFmHFp_Im_centbin[i]->Fill(aux_Q2Q2_HFmHFp_Im);
+	 hist_Q2Q2_HFmTrk_Re_centbin[i]->Fill(aux_Q2Q2_HFmTrk_Re);
+	 //hist_Q2Q2_HFmTrk_Im_centbin[i]->Fill(aux_Q2Q2_HFmTrk_Im);
+	 hist_Q2Q2_HFpTrk_Re_centbin[i]->Fill(aux_Q2Q2_HFpTrk_Re);
+	 //hist_Q2Q2_HFpTrk_Im_centbin[i]->Fill(aux_Q2Q2_HFpTrk_Im);
+	 
+	 Double_t aux_Q3Q3_HFmHFp_Re = (aux_Q3_HFm*TComplex::Conjugate(aux_Q3_HFp)).Re();
+	 Double_t aux_Q3Q3_HFmHFp_Im = (aux_Q3_HFm*TComplex::Conjugate(aux_Q3_HFp)).Im();
+	 Double_t aux_Q3Q3_HFmTrk_Re = (aux_Q3_HFm*TComplex::Conjugate(aux_Q3_Trk)).Re();
+	 Double_t aux_Q3Q3_HFmTrk_Im = (aux_Q3_HFm*TComplex::Conjugate(aux_Q3_Trk)).Im();
+	 Double_t aux_Q3Q3_HFpTrk_Re = (aux_Q3_HFp*TComplex::Conjugate(aux_Q3_Trk)).Re();
+	 Double_t aux_Q3Q3_HFpTrk_Im = (aux_Q3_HFp*TComplex::Conjugate(aux_Q3_Trk)).Im();
+	 hist_Q3Q3_HFmHFp_Re_centbin[i]->Fill(aux_Q3Q3_HFmHFp_Re);
+	 //hist_Q3Q3_HFmHFp_Im_centbin[i]->Fill(aux_Q3Q3_HFmHFp_Im);
+	 hist_Q3Q3_HFmTrk_Re_centbin[i]->Fill(aux_Q3Q3_HFmTrk_Re);
+	 //hist_Q3Q3_HFmTrk_Im_centbin[i]->Fill(aux_Q3Q3_HFmTrk_Im);
+	 hist_Q3Q3_HFpTrk_Re_centbin[i]->Fill(aux_Q3Q3_HFpTrk_Re);
+	 //hist_Q3Q3_HFpTrk_Im_centbin[i]->Fill(aux_Q3Q3_HFpTrk_Im);
+	 
+	 Double_t aux_Q1Q1_HFmHFp_Re = (aux_Q1_HFm*TComplex::Conjugate(aux_Q1_HFp)).Re();
+	 Double_t aux_Q1Q1_HFmHFp_Im = (aux_Q1_HFm*TComplex::Conjugate(aux_Q1_HFp)).Im();
+
+	 /*hist_Q1Q1_HFmHFp_Re_centbin[i]->Fill(aux_Q1Q1_HFmHFp_Re);
+	   hist_Q1Q1_HFmHFp_Im_centbin[i]->Fill(aux_Q1Q1_HFmHFp_Im);*/
+	 
+	 /*Double_t aux_Q1Q1Q2Q2_HFmHFpHFmHFp_Re = (aux_Q1_HFm*TComplex::Conjugate(aux_Q1_HFp)*aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)).Re();
+	   Double_t aux_Q1Q1Q2Q2_HFmHFpHFmHFp_Im = (aux_Q1_HFm*TComplex::Conjugate(aux_Q1_HFp)*aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)).Im();
+	   hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Re_centbin[i]->Fill(aux_Q1Q1Q2Q2_HFmHFpHFmHFp_Re);
+	   hist_Q1Q1Q2Q2_HFmHFpHFmHFp_Im_centbin[i]->Fill(aux_Q1Q1Q2Q2_HFmHFpHFmHFp_Im);
+	   
+	   Double_t aux_Q2Q2Q2Q2_HFmHFmHFpHFp_Re = (aux_Q2_HFm*aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)*TComplex::Conjugate(aux_Q2_HFp)).Re();
+	   Double_t aux_Q2Q2Q2Q2_HFmHFmHFpHFp_Im = (aux_Q2_HFm*aux_Q2_HFm*TComplex::Conjugate(aux_Q2_HFp)*TComplex::Conjugate(aux_Q2_HFp)).Im();
+	   hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Re_centbin[i]->Fill(aux_Q2Q2Q2Q2_HFmHFmHFpHFp_Re);
+	   hist_Q2Q2Q2Q2_HFmHFmHFpHFp_Im_centbin[i]->Fill(aux_Q2Q2Q2Q2_HFmHFmHFpHFp_Im);*/	 
+       }     
+     }//CENTBIN loop  
+     
+   }//end first event loops
+   
+   
+   //calculated centrality bin wise
+   for(Int_t i=0; i<N_CENTBIN; i++){
+     v2_den[i] = TMath::Sqrt( (hist_Q2Q2_HFmHFp_Re_centbin[i]->GetMean()*hist_Q2Q2_HFmTrk_Re_centbin[i]->GetMean()) / (hist_Q2Q2_HFpTrk_Re_centbin[i]->GetMean()) );
+     v3_den[i] = TMath::Sqrt( (hist_Q3Q3_HFmHFp_Re_centbin[i]->GetMean()*hist_Q3Q3_HFmTrk_Re_centbin[i]->GetMean()) / (hist_Q3Q3_HFpTrk_Re_centbin[i]->GetMean()) );
+   }
+   
+   TH3D *h_binning = new TH3D("centbins","",N_CENTBIN,centbinning,N_PTBIN,ptbinning,N_DCABIN,dcabinning);
+   
+  const char *path[1]={
+     "/afs/cern.ch/user/r/rgonugun/Project/Flow/TMVAClassification_BDT_depth2_trees450_pTpT6to8.weights.xml"
+  };
+
+   
+  Float_t dlengthsign_,dchi2cl_,dca,dautrk1Pt_,dautrk2Pt_,dautrk3Pt_,dalpha_,dautrkratio_,dautrksum_,dpt_,dautrk1ratio_,cosdalpha_,dautrk2ratio_,dautrkdiv_  ;
+   
+   TMVA::Tools::Instance();
+   
+   TMVA::Reader *reader[N_CENTBIN][N_PTBIN];
+   for(int icent =0; icent< N_CENTBIN; icent++){
+     for(int ipt = 0; ipt<ptbin; ipt++){
+       reader[icent][ipt] = new TMVA::Reader( "!Color:!Silent" );
+     }
+   }
+
+   for(int icent =0; icent< N_CENTBIN; icent++){
+     for(int ipt = 0; ipt<ptbin; ipt++){
+       //reader[icent][ipt]->AddVariable("(log10(DsvpvDistance / DsvpvDisErr))", &dlengthsign);
+       //reader[icent][ipt]->AddVariable( "Dalpha", &dalpha );
+       //reader[icent][ipt]->AddVariable( "Dchi2cl", &dchi2cl );
+       //reader[icent][ipt]->AddVariable("kaon_pt/Dpt", &K_pT_ratio_);
+       //reader[icent][ipt]->AddVariable("pion_pt/Dpt", &pi_pT_ratio_);
+       //reader[icent][ipt]->AddVariable("proton_pt/Dpt", &P_pT_ratio_);
+       //reader[icent][ipt]->BookMVA(Form("BDTG_%d%d",icent, ipt ), path[ipt]);
+       //reader[icent][ipt]->AddVariable("dpt", &dpt_);
+       //reader[icent][ipt]->AddVariable( "dchi2cl", &dchi2cl_ );
+       //reader[icent][ipt]->AddVariable("dalpha", &dalpha_);
+       //reader[icent][ipt]->AddVariable("dautrk1Pt/dpt", &dautrk1Pt_);
+       //reader[icent][ipt]->AddVariable("TMath::Log10(dlengthsign)", &dlengthsign_);
+
+       reader[icent][ipt]->AddVariable( "TMath::Abs((dautrk1Pt-dautrk2Pt)/(dautrk1Pt+dautrk2Pt))", &dautrkratio_ );
+       //reader[icent][ipt]->AddVariable("dpt", &dpt_);                                                                                                                                 
+       reader[icent][ipt]->AddVariable("TMath::Log10(dlengthsign)", &dlengthsign_);
+       reader[icent][ipt]->AddVariable("dchi2cl", &dchi2cl_);
+       reader[icent][ipt]->AddVariable("dalpha", &dalpha_);                                                                                                                           
+       //reader[icent][ipt]->AddVariable("dautrk1Pt/dpt", &dautrk1Pt_);
+       //reader[icent][ipt]->AddVariable("TMath::Log10(dlengthsign)", &dlengthsign_);                                                                                                   
+       //reader[icent][ipt]->AddVariable("dautrk2Pt/dpt", &dautrk2Pt_);
+       //reader[icent][ipt]->AddVariable("dautrk3Pt/dpt", &dautrk3Pt_);                                                                                                                 
+       //reader[icent][ipt]->AddVariable( "TMath::Abs((dautrk1Pt-dautrk2Pt)/(dautrk1Pt+dautrk2Pt))", &dautrkratio_ );                                                                   
+       reader[icent][ipt]->AddVariable("TMath::Abs(dautrk1Pt+dautrk2Pt+dautrk3Pt)", &dautrksum_);
+       reader[icent][ipt]->AddVariable("dautrk1Pt / (dautrk1Pt + dautrk2Pt + dautrk3Pt)", &dautrk1ratio_);
+       reader[icent][ipt]->AddVariable("dautrk2Pt / (dautrk1Pt + dautrk2Pt + dautrk3Pt)", &dautrk2ratio_);
+
+       //reader[icent][ipt]->AddVariable("TMath::Cos(dalpha)", &cosdalpha_);
+       //reader[icent][ipt]->AddVariable("dautrk1Pt/dautrk2Pt + dautrk1Pt/dautrk3Pt + dautrk2Pt/dautrk3Pt",&dautrkdiv_);
+       reader[icent][ipt]->BookMVA(Form("BDTG_%d%d",icent, ipt ), path[ipt]);
+
+
+     }
+   }
+
+   
+   
+   Double_t weight = 1.0;
+
+
+   Int_t nevents = tree->GetEntries();
+   
+   std::cout<<"Events for 2nd loop="<<nevents<<std::endl;
+
+   for(Int_t iii=0; iii<nevents; iii++){//loop in events                                                                 
+     
+     tree->GetEntry(iii);
+     
+     if(iii % 10000 == 0)
+       printf("current entry of 2nd loop = %lld out of %lld : %.3f %%\n", iii, n_entries, (Double_t)iii / n_entries * 100);
+     //printf("current entry of 2nd loop = %d out of %d : %.3f %%\n", iii, n_entries, (Double_t)iii / n_entries * 100);
+     if (centrality < min_centbin[0] || centrality >= max_centbin[N_CENTBIN-1]) continue;
+
+     TComplex aux_Q2_HFm(ephfmQ[1]*TMath::Cos(2.0*ephfmAngle[1]),ephfmQ[1]*TMath::Sin(2.0*ephfmAngle[1]),0);
+     TComplex aux_Q2_HFp(ephfpQ[1]*TMath::Cos(2.0*ephfpAngle[1]),ephfpQ[1]*TMath::Sin(2.0*ephfpAngle[1]),0);
+     TComplex aux_Q2_Trk(eptkQ[0]*TMath::Cos(2.0*eptkAngle[0]),eptkQ[0]*TMath::Sin(2.0*eptkAngle[0]),0);
+     
+     TComplex aux_Q3_HFm(ephfmQ[2]*TMath::Cos(3.0*ephfmAngle[2]),ephfmQ[2]*TMath::Sin(3.0*ephfmAngle[2]),0);
+     TComplex aux_Q3_HFp(ephfpQ[2]*TMath::Cos(3.0*ephfpAngle[2]),ephfpQ[2]*TMath::Sin(3.0*ephfpAngle[2]),0);
+     TComplex aux_Q3_Trk(eptkQ[1]*TMath::Cos(3.0*eptkAngle[1]),eptkQ[1]*TMath::Sin(3.0*eptkAngle[1]),0);
+     
+     
+     Int_t i_centbin = h_binning->GetXaxis()->FindBin(centrality)-1;
+     Int_t np = Dsize;
+     
+     for(Int_t i=0; i<Dsize; i++){//loop in Ds+/- Candidates                                                    
+
+       //if (TMath::IsNaN(DsvpvDistance[i]/DsvpvDisErr[i])) continue;
+       //if (Dgen[i] != 23344) continue;
+       if (TMath::IsNaN(TMath::Log10(DsvpvDistance[i] / DsvpvDisErr[i]))) continue;
+       //if (TMath::IsNaN(Dtrk1Pt[i]/Dpt[i])) continue;
+       //if (TMath::IsNaN(Dtrk2Pt[i]/Dpt[i])) continue;
+       //if (TMath::IsNaN(Dtrk3Pt[i]/Dpt[i])) continue;
+
+       if (fabs(Dy[i]) > 1.0)continue;
+       if (fabs(Dtrk1Eta[i]) > 1.2)continue;
+       if (fabs(Dtrk2Eta[i]) > 1.2)continue;
+       if (fabs(Dtrk3Eta[i]) > 1.2)continue;
+       if (Dalpha[i] > 0.356) continue;//0.35                                                                                                                                        
+       //if (DsvpvDistance[j]/DsvpvDisErr[j] < 1.5 ) continue;//1.5                                                                                                                  
+       if (TMath::Log10(DsvpvDistance[i] / DsvpvDisErr[i]) < 0.483) continue;
+       if (Dchi2cl[i]<0.14) continue;//0.14  
+
+       if (Dpt[i] > max_pTbin[N_PTBIN-1] || Dpt[i] < min_pTbin[0]) continue;
+       //if (Ddca[i] > max_Dcabin[N_DCABIN-1] || Ddca[i] < min_Dcabin[0]) continue;                                                          
+
+       //dalpha_= Dalpha[i];
+       //dlengthsign_ = DsvpvDistance[i]/DsvpvDisErr[i];                                                
+       //dca = DsvpvDistance[i]*TMath::Sin(Dalpha[i]);                                                          
+
+       //if (dca <  0.0048 || dca > 0.1 ) continue;
+
+       
+       if(dca>0.1){
+       cout<<"DCA values are = "<<dca<<endl;
+       }
+       //==============BDT training variables=========================
+       dlengthsign_ = TMath::Log10(DsvpvDistance[i]/DsvpvDisErr[i]) ;
+       dautrkratio_ = TMath::Abs((Dtrk1Pt[i] - Dtrk2Pt[i]) / (Dtrk1Pt[i] + Dtrk2Pt[i]));
+       dchi2cl_ = Dchi2cl[i];
+       dalpha_ = Dalpha[i];
+       dautrk1Pt_ = Dtrk1Pt[i]/Dpt[i];
+       dautrk2Pt_= Dtrk2Pt[i]/Dpt[i];
+       dautrksum_ = TMath::Abs(Dtrk1Pt[i] + Dtrk2Pt[i] + Dtrk3Pt[i]) / Dpt[i];
+       dautrk1ratio_ = Dtrk1Pt[i] / (Dtrk1Pt[i] + Dtrk2Pt[i] + Dtrk3Pt[i]);
+       dautrk2ratio_ = Dtrk2Pt[i] / (Dtrk1Pt[i] + Dtrk2Pt[i] + Dtrk3Pt[i]);
+       cosdalpha_ = TMath::Cos(Dalpha[i]);
+       dautrkdiv_=Dtrk1Pt[i]/Dtrk2Pt[i] + Dtrk1Pt[i]/Dtrk3Pt[i] + Dtrk2Pt[i]/Dtrk3Pt[i];
+       //=============================================================
+
+       Int_t i_pTbin = (h_binning->GetYaxis()->FindBin(Dpt[i]))-1;
+       //Int_t i_Dcabin = (h_binning->GetZaxis()->FindBin(Ddca[i]))-1;       
+
+       //Weight factor= Reco/Gen (In Eff file)        
+
+       weight = 1.0;
+       //weight = 1.0/hist_eff->GetBinContent(hist_eff->GetXaxis()->FindBin(CentBin),hist_eff->GetYaxis()->FindBin(Dpt[i]));         
+       //if (hist_eff->GetBinContent(hist_eff->GetXaxis()->FindBin(CentBin),hist_eff->GetYaxis()->FindBin(Dpt[i])) <0.00005) weight =1.0;
+       //------------------------------------------------------------------2015cut--------------------------------------------------------------------
+
+       
+       //-------------------------------------------------------------------------------------------------------------------------------------------------- 
+       				     
+       Int_t i_Dcabin=0;
+       
+       if (Dpt[i] >=6.0 && Dpt[i]<8.0) {
+         double mvaFi_68 = reader[i_centbin][0]->EvaluateMVA(Form("BDTG_%d%d", i_centbin, 0));
+         if (mvaFi_68 <= 0.07) continue;          //0.05
+         //if (dalpha > 0.12) continue;
+       }
+       /*
+	
+       else if (Dpt[i] >=8.0 && Dpt[i]<10.0) { 
+         double mvaFi_810 = reader[i_centbin][1]->EvaluateMVA(Form("BDTG_%d%d", i_centbin, 1));
+         if (mvaFi_810 <= 0.251) continue;       //0.211
+         if (dalpha > 0.08) continue;
+	 }
+       
+       else if (Dpt[i]>=10.0 && Dpt[i]<12.5){
+         if (dlengthsign < 0.477 ) continue;
+         if(dalpha > 0.053) continue;
+         if(dchi2cl < 0.117) continue;
+         if(K_pT_ratio_ < 0.149) continue;
+         if(pi_pT_ratio_ < 0.125) continue;
+         if(P_pT_ratio_ < 0.289) continue;
+     }
+       
+       else if (Dpt[i]>=12.5 && Dpt[i]<15.0){
+         if (dlengthsign < 0.478 ) continue;
+         if(dalpha > 0.042) continue;
+         if(dchi2cl < 0.103) continue;
+         if(K_pT_ratio_ < 0.122) continue;
+         if(pi_pT_ratio_ < 0.098) continue;
+	 if(P_pT_ratio_ < 0.275) continue;
+       }
+
+	else if (Dpt[i]>=15.0 && Dpt[i]<20.0){
+         if (dlengthsign < 0.483 ) continue;
+         if(dalpha > 0.356) continue;
+         if(dchi2cl < 0.240) continue;
+         if(K_pT_ratio_ < 0.148) continue;
+         if(pi_pT_ratio_ < 0.067) continue;
+         if(P_pT_ratio_ < 0.265) continue;
+
+       }
+
+       else if (Dpt[i]>=20 && Dpt[i]<30){
+         if (dlengthsign < 0.483 ) continue;
+         if(dalpha > 0.356) continue;
+         if(dchi2cl < 0.240) continue;
+         if(K_pT_ratio_ < 0.148) continue;
+         if(pi_pT_ratio_ < 0.067) continue;
+         if(P_pT_ratio_ < 0.265) continue;
+       }
+
+       else if (Dpt[i]>=30 && Dpt[i]<40){
+	 if (dlengthsign < 0.429 ) continue;
+	 if(dalpha > 0.048) continue;
+	 if(dchi2cl < 0.060) continue;
+	 if(K_pT_ratio_ < 0.135) continue;
+	 if(pi_pT_ratio_ < 0.066) continue;
+	 if(P_pT_ratio_ < 0.334) continue;
+       }
+       
+       */
+
+       //cout<<"weight="<<weight<<endl;
+    
+       if(Dy[i]>0){
+	 TComplex aux_Q2_Ds(TMath::Cos(2.0*Dphi[i]),TMath::Sin(2.0*Dphi[i]),0);
+	 Double_t aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin = (aux_Q2_Ds*TComplex::Conjugate(aux_Q2_HFm)).Re();
+	 h_Ds_mass_v2_NoEff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin/v2_den[i_centbin],1);
+	 //h_Ds_mass_v2_Eff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin/v2_den[i_centbin],weight);
+	 
+	 TComplex aux_Q3_Ds(TMath::Cos(3.0*Dphi[i]),TMath::Sin(3.0*Dphi[i]),0);
+	 Double_t aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin = (aux_Q3_Ds*TComplex::Conjugate(aux_Q3_HFm)).Re();
+	 h_Ds_mass_v3_NoEff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin/v3_den[i_centbin],1);
+	 //h_Ds_mass_v3_Eff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin/v3_den[i_centbin],weight);
+	 
+       }
+       else{
+	 
+	 TComplex aux_Q2_Ds(TMath::Cos(2.0*Dphi[i]),TMath::Sin(2.0*Dphi[i]),0);
+	 Double_t aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin = (aux_Q2_Ds*TComplex::Conjugate(aux_Q2_HFp)).Re();
+	 h_Ds_mass_v2_NoEff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin/v2_den[i_centbin],1);
+	 //h_Ds_mass_v2_Eff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin/v2_den[i_centbin],weight);
+	 //h_Ds_mass_v2[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q2Q2_DsHF_Re_centbin_pTbin_Dcabin_massbin/v2_den[i_centbin],weight);
+	 
+	 TComplex aux_Q3_Ds(TMath::Cos(3.0*Dphi[i]),TMath::Sin(3.0*Dphi[i]),0);
+	 Double_t aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin = (aux_Q3_Ds*TComplex::Conjugate(aux_Q3_HFp)).Re();
+	 h_Ds_mass_v3_NoEff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin/v3_den[i_centbin],1);
+	 //h_Ds_mass_v3_Eff[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin/v3_den[i_centbin],weight);
+	 //h_Ds_mass_v3[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i],aux_Q3Q3_DsHF_Re_centbin_pTbin_Dcabin_massbin/v3_den[i_centbin],weight);
+	 
+       }
+       h_Lc_mass[i_centbin][i_pTbin][i_Dcabin]->Fill(Dmass[i]);
+       
+     }//---end particle loop
+   }//--end 2nd event loop
+   
+   delete tree;
+   //file->Close();
+   //delete file;
+
+   for(int icent=0; icent<N_CENTBIN; icent++){
+     for(int ipt = 0; ipt<ptbin; ipt++){
+       delete reader[icent][ipt];
+     }
+   }
+   
+   
+   /*for(int ipt = 0; ipt<N_PTBIN; ipt++){
+     delete reader[ipt];
+     }*/
+   
+
+
+   fout->cd();
+   
+   for(Int_t i_centbin=0; i_centbin<N_CENTBIN; i_centbin++){
+     for(Int_t i_pTbin=0; i_pTbin<N_PTBIN; i_pTbin++){
+       for(Int_t i_Dcabin=0; i_Dcabin<N_DCABIN; i_Dcabin++){
+	 
+	 h_Ds_mass_v2_NoEff[i_centbin][i_pTbin][i_Dcabin]->Write();
+	 h_Ds_mass_v3_NoEff[i_centbin][i_pTbin][i_Dcabin]->Write();
+	 h_Lc_mass[i_centbin][i_pTbin][i_Dcabin]->Write();
+	 //h_Ds_mass_v2_Eff[i_centbin][i_pTbin][i_Dcabin]->Write();
+	 //h_Ds_mass_v3_Eff[i_centbin][i_pTbin][i_Dcabin]->Write();
+	 
+       }
+     }
+   }
+   
+   fout->Close();	
+
+   auto stop = high_resolution_clock::now();
+   auto duration = duration_cast<minutes>(stop - start);   
+   cout << "Total time taken: "<< duration.count() << "minutes" << endl;
+   
+   std::cout<<" \n Done!!! "<<std::endl;
+   
+  }
+
+
+int main(int argc, char **argv)
+{
+  using namespace std;
+  
+  TString inputfile;
+  int itxtout;
+  TString outfile;
+
+  if(argc == 1)
+    {
+      std::cout<<"You did not pass any argument to the code other than the program name"<<std::endl;
+      std::cout<<"You need to pass 4 arguments including the program name"<<std::endl;
+    }
+
+  if(argc >=1 && argc <=3)
+    {
+      std::cout<<"Only "<<argc<<" arguments you have given including the program name"<<std::endl;
+      std::cout<<"You need to pass 4 arguments including the program name"<<std::endl;
+    }
+
+  if(argc == 4)
+    {
+      std::cout<<std::endl;
+      std::cout<<"You have given 4 arguments including the program name;  Your program will run"<<std::endl;
+      std::cout<<std::endl;
+
+      inputfile = argv[1];
+      itxtout = atoi(argv[2]);
+      outfile = argv[3];
+
+      hist_vn_mass(inputfile, itxtout, outfile);
+    }
+  return 0;
+}
+

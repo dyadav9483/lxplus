@@ -1,0 +1,51 @@
+000 (14822893.113.000) 03/14 08:16:07 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14822893.113.000) 03/14 08:21:38 Started transferring input files
+	Transferring to host: <188.185.204.252:9618?addrs=188.185.204.252-9618+[2001-1458-303-8--100-79]-9618&alias=b9p02p5822.cern.ch&noUDP&sock=slot1_47_2627198_688b_99606>
+...
+040 (14822893.113.000) 03/14 08:21:38 Finished transferring input files
+...
+001 (14822893.113.000) 03/14 08:21:39 Job executing on host: <188.185.204.252:9618?addrs=188.185.204.252-9618+[2001-1458-303-8--100-79]-9618&alias=b9p02p5822.cern.ch&noUDP&sock=startd_4725_8914>
+	SlotName: slot1_47@b9p02p5822.cern.ch
+	CondorScratchDir = "/pool/condor/dir_165920"
+	Cpus = 1
+	Disk = 3615
+	GPUs = 0
+	Memory = 3000
+...
+006 (14822893.113.000) 03/14 08:21:53 Image size of job updated: 68584
+	67  -  MemoryUsage of job (MB)
+	68584  -  ResidentSetSize of job (KB)
+...
+006 (14822893.113.000) 03/14 08:26:54 Image size of job updated: 159268
+	119  -  MemoryUsage of job (MB)
+	121520  -  ResidentSetSize of job (KB)
+...
+006 (14822893.113.000) 03/14 08:31:55 Image size of job updated: 159268
+	121  -  MemoryUsage of job (MB)
+	123792  -  ResidentSetSize of job (KB)
+...
+040 (14822893.113.000) 03/14 08:32:00 Started transferring output files
+...
+040 (14822893.113.000) 03/14 08:32:00 Finished transferring output files
+...
+005 (14822893.113.000) 03/14 08:32:00 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:05, Sys 0 00:00:01  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:05, Sys 0 00:00:01  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	8496  -  Run Bytes Sent By Job
+	10599  -  Run Bytes Received By Job
+	8496  -  Total Bytes Sent By Job
+	10599  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :     0.00        1         1 
+	   Disk (KB)            :    50          12      3615 
+	   GPUs                 :                           0 
+	   Memory (MB)          :   121        3000      3000 
+	   TimeExecute (s)      :   621                       
+	   TimeSlotBusy (s)     :   622                       
+
+	Job terminated of its own accord at 2026-03-14T07:32:00Z with exit-code 0.
+...

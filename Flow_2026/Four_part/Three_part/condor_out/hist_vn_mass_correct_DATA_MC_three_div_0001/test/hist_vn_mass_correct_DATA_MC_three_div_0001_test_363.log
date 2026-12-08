@@ -1,0 +1,45 @@
+000 (14822894.363.000) 03/14 08:16:45 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14822894.363.000) 03/14 08:29:53 Started transferring input files
+	Transferring to host: <188.185.215.153:9618?addrs=188.185.215.153-9618+[2001-1458-303-26--100-15]-9618&alias=b9p18p4537.cern.ch&noUDP&sock=slot1_39_3281_82de_22383>
+...
+040 (14822894.363.000) 03/14 08:29:53 Finished transferring input files
+...
+001 (14822894.363.000) 03/14 08:29:54 Job executing on host: <188.185.215.153:9618?addrs=188.185.215.153-9618+[2001-1458-303-26--100-15]-9618&alias=b9p18p4537.cern.ch&noUDP&sock=startd_2941_dc1f>
+	SlotName: slot1_39@b9p18p4537.cern.ch
+	CondorScratchDir = "/pool/condor/dir_3427097"
+	Cpus = 1
+	Disk = 3822
+	GPUs = 0
+	Memory = 3000
+...
+006 (14822894.363.000) 03/14 08:30:02 Image size of job updated: 67008
+	66  -  MemoryUsage of job (MB)
+	67008  -  ResidentSetSize of job (KB)
+...
+006 (14822894.363.000) 03/14 08:32:26 Image size of job updated: 140760
+	66  -  MemoryUsage of job (MB)
+	67008  -  ResidentSetSize of job (KB)
+...
+040 (14822894.363.000) 03/14 08:32:26 Started transferring output files
+...
+040 (14822894.363.000) 03/14 08:32:26 Finished transferring output files
+...
+005 (14822894.363.000) 03/14 08:32:26 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:07, Sys 0 00:00:01  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:07, Sys 0 00:00:01  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	8442  -  Run Bytes Sent By Job
+	10599  -  Run Bytes Received By Job
+	8442  -  Total Bytes Sent By Job
+	10599  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :        0        1         1 
+	   Disk (KB)            :       47       12      3822 
+	   GPUs                 :                           0 
+	   Memory (MB)          :       66     3000      3000 
+	   TimeExecute (s)      :      152                    
+	   TimeSlotBusy (s)     :      153                    
+...

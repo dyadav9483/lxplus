@@ -1,0 +1,2 @@
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_1.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_10.root

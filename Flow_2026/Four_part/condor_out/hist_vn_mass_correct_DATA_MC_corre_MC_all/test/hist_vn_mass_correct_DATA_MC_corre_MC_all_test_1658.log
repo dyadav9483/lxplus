@@ -1,0 +1,49 @@
+000 (14822878.1658.000) 03/14 01:58:04 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14822878.1658.000) 03/14 02:12:50 Started transferring input files
+	Transferring to host: <188.185.194.52:9618?addrs=188.185.194.52-9618+[2001-1458-303-21--100-30]-9618&alias=b9p20p4533.cern.ch&noUDP&sock=slot1_48_3255_311d_23509>
+...
+040 (14822878.1658.000) 03/14 02:12:50 Finished transferring input files
+...
+001 (14822878.1658.000) 03/14 02:12:51 Job executing on host: <188.185.194.52:9618?addrs=188.185.194.52-9618+[2001-1458-303-21--100-30]-9618&alias=b9p20p4533.cern.ch&noUDP&sock=startd_2523_2589>
+	SlotName: slot1_48@b9p20p4533.cern.ch
+	CondorScratchDir = "/pool/condor/dir_2057397"
+	Cpus = 1
+	Disk = 3907
+	GPUs = 0
+	Memory = 3000
+...
+006 (14822878.1658.000) 03/14 02:13:00 Image size of job updated: 63020
+	62  -  MemoryUsage of job (MB)
+	63020  -  ResidentSetSize of job (KB)
+...
+006 (14822878.1658.000) 03/14 02:18:01 Image size of job updated: 90656
+	89  -  MemoryUsage of job (MB)
+	90656  -  ResidentSetSize of job (KB)
+...
+006 (14822878.1658.000) 03/14 02:23:02 Image size of job updated: 132748
+	130  -  MemoryUsage of job (MB)
+	132748  -  ResidentSetSize of job (KB)
+...
+040 (14822878.1658.000) 03/14 02:23:16 Started transferring output files
+...
+040 (14822878.1658.000) 03/14 02:23:16 Finished transferring output files
+...
+005 (14822878.1658.000) 03/14 02:23:16 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:04, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:04, Sys 0 00:00:00  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	8470  -  Run Bytes Sent By Job
+	10584  -  Run Bytes Received By Job
+	8470  -  Total Bytes Sent By Job
+	10584  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :     0.04        1         1 
+	   Disk (KB)            :    46          12      3907 
+	   GPUs                 :                           0 
+	   Memory (MB)          :   130        3000      3000 
+	   TimeExecute (s)      :   625                       
+	   TimeSlotBusy (s)     :   627                       
+...

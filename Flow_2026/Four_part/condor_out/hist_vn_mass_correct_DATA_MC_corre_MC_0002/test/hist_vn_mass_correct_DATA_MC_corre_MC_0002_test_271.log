@@ -1,0 +1,55 @@
+000 (14822687.271.000) 03/13 14:02:51 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14822687.271.000) 03/13 14:37:15 Started transferring input files
+	Transferring to host: <128.142.161.118:9618?addrs=128.142.161.118-9618+[2001-1458-301-b8--100-34]-9618&alias=b9g03p9322.cern.ch&noUDP&sock=slot1_18_3304_b77f_37416>
+...
+040 (14822687.271.000) 03/13 14:37:15 Finished transferring input files
+...
+001 (14822687.271.000) 03/13 14:37:16 Job executing on host: <128.142.161.118:9618?addrs=128.142.161.118-9618+[2001-1458-301-b8--100-34]-9618&alias=b9g03p9322.cern.ch&noUDP&sock=startd_2560_868a>
+	SlotName: slot1_18@b9g03p9322.cern.ch
+	CondorScratchDir = "/pool/condor/dir_2185040"
+	Cpus = 1
+	Disk = 4015
+	GPUs = 0
+	Memory = 3000
+...
+006 (14822687.271.000) 03/13 14:37:29 Image size of job updated: 66636
+	66  -  MemoryUsage of job (MB)
+	66636  -  ResidentSetSize of job (KB)
+...
+006 (14822687.271.000) 03/13 14:42:29 Image size of job updated: 123392
+	121  -  MemoryUsage of job (MB)
+	123392  -  ResidentSetSize of job (KB)
+...
+006 (14822687.271.000) 03/13 14:47:30 Image size of job updated: 147508
+	121  -  MemoryUsage of job (MB)
+	123744  -  ResidentSetSize of job (KB)
+...
+006 (14822687.271.000) 03/13 14:50:38 Image size of job updated: 166356
+	121  -  MemoryUsage of job (MB)
+	123744  -  ResidentSetSize of job (KB)
+...
+040 (14822687.271.000) 03/13 14:50:38 Started transferring output files
+...
+040 (14822687.271.000) 03/13 14:50:38 Finished transferring output files
+...
+005 (14822687.271.000) 03/13 14:50:38 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:05, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:05, Sys 0 00:00:00  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	8471  -  Run Bytes Sent By Job
+	10586  -  Run Bytes Received By Job
+	8471  -  Total Bytes Sent By Job
+	10586  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :     0.00        1         1 
+	   Disk (KB)            :    45          12      4015 
+	   GPUs                 :                           0 
+	   Memory (MB)          :   121        3000      3000 
+	   TimeExecute (s)      :   802                       
+	   TimeSlotBusy (s)     :   803                       
+
+	Job terminated of its own accord at 2026-03-13T13:50:38Z with exit-code 0.
+...

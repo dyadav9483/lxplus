@@ -1,0 +1,47 @@
+000 (14822878.1934.000) 03/14 01:58:04 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14822878.1934.000) 03/14 02:14:30 Started transferring input files
+	Transferring to host: <128.142.209.49:9618?addrs=128.142.209.49-9618+[2001-1458-301-21--100-11]-9618&alias=b9g41p7642.cern.ch&noUDP&sock=slot1_37_653475_00e6_122209>
+...
+040 (14822878.1934.000) 03/14 02:14:30 Finished transferring input files
+...
+001 (14822878.1934.000) 03/14 02:14:31 Job executing on host: <128.142.209.49:9618?addrs=128.142.209.49-9618+[2001-1458-301-21--100-11]-9618&alias=b9g41p7642.cern.ch&noUDP&sock=startd_7054_0926>
+	SlotName: slot1_37@b9g41p7642.cern.ch
+	CondorScratchDir = "/pool/condor/dir_2208278"
+	Cpus = 1
+	Disk = 6945
+	GPUs = 0
+	Memory = 3000
+...
+006 (14822878.1934.000) 03/14 02:14:44 Image size of job updated: 67388
+	66  -  MemoryUsage of job (MB)
+	67388  -  ResidentSetSize of job (KB)
+...
+006 (14822878.1934.000) 03/14 02:19:44 Image size of job updated: 168124
+	165  -  MemoryUsage of job (MB)
+	168124  -  ResidentSetSize of job (KB)
+...
+040 (14822878.1934.000) 03/14 02:20:46 Started transferring output files
+...
+040 (14822878.1934.000) 03/14 02:20:46 Finished transferring output files
+...
+005 (14822878.1934.000) 03/14 02:20:46 Job terminated.
+	(1) Normal termination (return value 0)
+		Usr 0 00:00:02, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:02, Sys 0 00:00:00  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	8416  -  Run Bytes Sent By Job
+	10584  -  Run Bytes Received By Job
+	8416  -  Total Bytes Sent By Job
+	10584  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :        0        1         1 
+	   Disk (KB)            :       46       12      6945 
+	   GPUs                 :                           0 
+	   Memory (MB)          :      165     3000      3000 
+	   TimeExecute (s)      :      375                    
+	   TimeSlotBusy (s)     :      376                    
+
+	Job terminated of its own accord at 2026-03-14T01:20:46Z with exit-code 0.
+...

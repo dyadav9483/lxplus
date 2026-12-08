@@ -1,0 +1,15 @@
+universe     = vanilla
+getenv       = True
+executable   = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/Executable_Files/MC_DCA_large_bin_prompt/test/submit_MC_DCA_large_bin_prompt_test.sh
++JobFlavour  = "workday"
+requirements = ( (OpSysAndVer =?= "AlmaLinux9") && (CERNEnvironment =?= "qa") )
+RequestCpus  = 1
+transfer_input_files  = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/voms_proxy.txt
+environment = "X509_USER_PROXY=voms_proxy.txt"
+
+log          = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/condor_out/MC_DCA_large_bin_prompt/test/MC_DCA_large_bin_prompt_test_$(process).log
+output       = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/condor_out/MC_DCA_large_bin_prompt/test/MC_DCA_large_bin_prompt_test_$(process).out
+error        = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/condor_out/MC_DCA_large_bin_prompt/test/MC_DCA_large_bin_prompt_test_$(process).err
+arguments    = /afs/cern.ch/user/d/dyadav/LcAna_2023/prompt_extraction/MC_DCA/Test_Divided_txt_files/MC_DCA_large_bin_prompt/test/Outfile_MC_DCA_large_bin_prompt_$(process).txt $(process) /eos/user/d/dyadav/Lc_2023/prompt_extraction/Output/MC_DCA_large_bin_prompt/test
+queue 2341
+

@@ -1,0 +1,3 @@
+./get_files.sh
+
+to create a text file which contain all root files

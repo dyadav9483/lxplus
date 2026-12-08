@@ -1,0 +1,11 @@
+\\to compile
+compile test.out analyze_SP_Job_Qvector.C
+
+
+
+\\to run
+
+./test.out root_files_list.txt 250 test
+
+
+\\for the final flow by scalar product result

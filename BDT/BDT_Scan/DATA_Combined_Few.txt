@@ -1,0 +1,11 @@
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_100.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_101.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_102.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_103.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_104.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_105.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_106.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_107.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_108.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_109.root
+root://af-a00.cms.rcac.purdue.edu:1094//store/user/wxie/Lc_vn/HIPhysicsRawPrime2/Lc_Phys1/240520_131522/0000/HiForestMiniAOD_11.root

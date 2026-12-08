@@ -1,0 +1,3 @@
+Submit skim jobs at 
+PWD: /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part
+Arguments: /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Divided_txt_files/hist_vn_mass_correct_DATA_MC_corre_MC_all/test/Outfile_hist_vn_mass_correct_DATA_MC_corre_MC_all_472.txt 472 /eos/user/d/dyadav/Lambda_C_2025/Efficiency/Condor_Job/hist_vn_mass_correct_DATA_MC_corre_MC_all/test

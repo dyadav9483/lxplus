@@ -1,0 +1,43 @@
+000 (14830995.850.000) 03/17 11:46:03 Job submitted from host: <188.184.90.62:9618?addrs=188.184.90.62-9618+[2001-1458-201-e4--100-238]-9618&alias=bigbird16.cern.ch&noUDP&sock=schedd_5196_9a2f>
+...
+040 (14830995.850.000) 03/17 11:54:40 Started transferring input files
+	Transferring to host: <128.142.161.144:9618?addrs=128.142.161.144-9618+[2001-1458-301-b9--100-d]-9618&alias=b9g03p4884.cern.ch&noUDP&sock=slot1_13_172134_b991_133926>
+...
+040 (14830995.850.000) 03/17 11:54:40 Finished transferring input files
+...
+001 (14830995.850.000) 03/17 11:54:41 Job executing on host: <128.142.161.144:9618?addrs=128.142.161.144-9618+[2001-1458-301-b9--100-d]-9618&alias=b9g03p4884.cern.ch&noUDP&sock=startd_170228_d3d8>
+	SlotName: slot1_13@b9g03p4884.cern.ch
+	CondorScratchDir = "/pool/condor/dir_485854"
+	Cpus = 1
+	Disk = 3970
+	GPUs = 0
+	Memory = 3000
+...
+006 (14830995.850.000) 03/17 11:54:53 Image size of job updated: 208028
+	0  -  MemoryUsage of job (MB)
+	0  -  ResidentSetSize of job (KB)
+...
+040 (14830995.850.000) 03/17 11:54:53 Started transferring output files
+...
+040 (14830995.850.000) 03/17 11:54:53 Finished transferring output files
+...
+005 (14830995.850.000) 03/17 11:54:53 Job terminated.
+	(1) Normal termination (return value 139)
+		Usr 0 00:00:04, Sys 0 00:00:00  -  Run Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Run Local Usage
+		Usr 0 00:00:04, Sys 0 00:00:00  -  Total Remote Usage
+		Usr 0 00:00:00, Sys 0 00:00:00  -  Total Local Usage
+	2832  -  Run Bytes Sent By Job
+	10582  -  Run Bytes Received By Job
+	2832  -  Total Bytes Sent By Job
+	10582  -  Total Bytes Received By Job
+	Partitionable Resources :    Usage  Request Allocated 
+	   Cpus                 :        0        1         1 
+	   Disk (KB)            :       44       12      3970 
+	   GPUs                 :                           0 
+	   Memory (MB)          :        0     3000      3000 
+	   TimeExecute (s)      :       12                    
+	   TimeSlotBusy (s)     :       13                    
+
+	Job terminated of its own accord at 2026-03-17T10:54:53Z with exit-code 139.
+...

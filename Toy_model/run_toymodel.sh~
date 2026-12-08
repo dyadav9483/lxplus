@@ -1,0 +1,30 @@
+#!/bin/bash                                                                        
+
+# 1. Handle Job ID                                                                 
+JOB_ID=$1
+if [ -z "$JOB_ID" ]; then
+    echo "Error: No Job ID provided!"
+    exit 1
+fi
+
+echo "Starting Toy Job ${JOB_ID} on $(hostname)"
+
+# 2. Setup Variables                                                               
+MACRO_NAME="proSTEGv2_tree.C"
+OUTFILE="ToyResult_Job${JOB_ID}.root"
+# Base directory for HIN-25-022 validation [cite: 90]
+BASE_DIR="/eos/user/d/dyadav/Lambda_C_2025/Efficiency/Condor_Job/Toy_model/toy_4_6GeV"
+
+# 3. Execute ROOT (COMPILE MODE)                                                  
+# Added '+' to trigger the ACLiC compiler for 10x speed boost
+#root -b -l -q "${MACRO_NAME}+(${JOB_ID})"
+root -l -b -q "proSTEGv2_tree.C(\"$1\")"
+# 4. Move result to EOS                                                            
+mkdir -p ${BASE_DIR}
+if [ -f "$OUTFILE" ]; then
+    mv ${OUTFILE} ${BASE_DIR}/
+    echo "Success: Moved ${OUTFILE} to EOS."
+else
+    echo "Error: ROOT did not produce ${OUTFILE}"
+    exit 1
+fi

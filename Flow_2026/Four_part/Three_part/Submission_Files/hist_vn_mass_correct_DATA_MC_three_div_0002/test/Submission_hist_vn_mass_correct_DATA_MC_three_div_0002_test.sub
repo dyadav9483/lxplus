@@ -1,0 +1,15 @@
+universe     = vanilla
+getenv       = True
+executable   = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/Executable_Files/hist_vn_mass_correct_DATA_MC_three_div_0002/test/submit_hist_vn_mass_correct_DATA_MC_three_div_0002_test.sh
++JobFlavour  = "workday"
+requirements = ( (OpSysAndVer =?= "AlmaLinux9") && (CERNEnvironment =?= "qa") )
+RequestCpus  = 1
+transfer_input_files  = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/voms_proxy.txt
+environment = "X509_USER_PROXY=voms_proxy.txt"
+
+log          = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/condor_out/hist_vn_mass_correct_DATA_MC_three_div_0002/test/hist_vn_mass_correct_DATA_MC_three_div_0002_test_$(process).log
+output       = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/condor_out/hist_vn_mass_correct_DATA_MC_three_div_0002/test/hist_vn_mass_correct_DATA_MC_three_div_0002_test_$(process).out
+error        = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/condor_out/hist_vn_mass_correct_DATA_MC_three_div_0002/test/hist_vn_mass_correct_DATA_MC_three_div_0002_test_$(process).err
+arguments    = /afs/cern.ch/user/d/dyadav/LcAna_2023/Flow_2026/Four_part/Three_part/Divided_txt_files/hist_vn_mass_correct_DATA_MC_three_div_0002/test/Outfile_hist_vn_mass_correct_DATA_MC_three_div_0002_$(process).txt $(process) /eos/user/d/dyadav/Lambda_C_2025/Efficiency/Condor_Job/hist_vn_mass_correct_DATA_MC_three_div_0002/test
+queue 390
+

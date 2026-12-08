@@ -1,0 +1,14 @@
+executable = run_toymodel.sh
+#Arguments = toy_600ntrk_10m$(ProcId).root
+Arguments = $(Process)
+transfer_input_files = proSTEGv2_tree.C
+
+output = logs/job_$(Cluster)_$(Process).out
+error  = logs/job_$(Cluster)_$(Process).err
+log    = logs/job_$(Cluster)_$(Process).log
+
+request_cpus = 4
+request_memory = 16GB
++JobFlavour = "workday"
+
+Queue 1000
